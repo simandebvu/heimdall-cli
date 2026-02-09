@@ -184,8 +184,8 @@ $ heimdall explain --audience junior
 [Minimal jargon, educational context]
 
 # For security teams
-$ heimdall risks --audience security
-[Threat model lens, attack surface analysis]
+$ heimdall risks
+[Security-focused analysis with threat detection]
 
 # For product managers
 $ heimdall explain --audience pm
@@ -705,7 +705,7 @@ Need to...
 │  └─→ heimdall explain --audience pm
 │
 ├─ Deep security analysis?
-│  ├─→ heimdall risks --audience security
+│  ├─→ heimdall risks
 │  └─→ Add --ai for AI-enhanced threat analysis
 │
 ├─ Ask questions about changes?
@@ -794,7 +794,7 @@ Copilot: [generates test]
 |------|-----------|-------------------|
 | **Junior Dev** | "I don't know what's risky" | Verdict + heatmap show exactly where to focus |
 | **Senior Dev** | "I need to review 10 PRs today" | Quick triage with `heimdall summary`, deep dive with `--interactive` |
-| **Security Team** | "Did anyone check for SQL injection?" | `heimdall risks --audience security` + receipts prove it was checked |
+| **Security Team** | "Did anyone check for SQL injection?" | `heimdall risks` + receipts prove it was checked |
 | **Team Lead** | "How do I explain this to PM?" | `heimdall explain --audience pm` translates to user impact |
 | **Open Source Maintainer** | "Reviewing PRs from strangers" | `heimdall pr 123 --interactive` analyzes + lets you ask about intent |
 
@@ -1061,8 +1061,8 @@ Copilot: [Explains blast radius with repo context]
 
 **Quick triage:**
 ```bash
-$ heimdall risks --audience security
-[Get threat model lens + attack surface analysis]
+$ heimdall risks
+[Security-focused analysis with threat detection and attack surface mapping]
 ```
 
 **Deep investigation:**
