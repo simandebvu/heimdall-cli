@@ -70,14 +70,17 @@ Diff:
 ${diff.slice(0, 3000)}`; // Limit diff size
 
   try {
-    // Build command based on detected installation
-    let command: string;
+    // Build command based on detected installation and call Copilot
+    let result;
     if (config.command === 'copilot') {
-      command = 'echo "$INPUT" | copilot explain';
+      // Standalone CLI (2026+ installation) - use stdin for prompts
+      const command = 'copilot --silent --allow-all';
+      result = await runCopilot(command, prompt);
     } else {
-      command = 'echo "$INPUT" | gh copilot explain';
+      // gh copilot (either wrapper or legacy extension) - uses pipe syntax
+      const command = 'echo "$INPUT" | gh copilot explain';
+      result = await runCopilot(command, prompt);
     }
-    const result = await runCopilot(command, prompt);
 
     if (result.exitCode === 0 && result.stdout) {
       return result.stdout;
@@ -108,14 +111,17 @@ Diff:
 ${diff.slice(0, 3000)}`;
 
   try {
-    // Build command based on detected installation
-    let command: string;
+    // Build command based on detected installation and call Copilot
+    let result;
     if (config.command === 'copilot') {
-      command = 'echo "$INPUT" | copilot explain';
+      // Standalone CLI (2026+ installation) - use stdin for prompts
+      const command = 'copilot --silent --allow-all';
+      result = await runCopilot(command, prompt);
     } else {
-      command = 'echo "$INPUT" | gh copilot explain';
+      // gh copilot (either wrapper or legacy extension) - uses pipe syntax
+      const command = 'echo "$INPUT" | gh copilot explain';
+      result = await runCopilot(command, prompt);
     }
-    const result = await runCopilot(command, prompt);
 
     if (result.exitCode === 0 && result.stdout) {
       return result.stdout;

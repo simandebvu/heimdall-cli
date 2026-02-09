@@ -25,19 +25,43 @@ export async function runCopilot(
 ): Promise<CopilotResult> {
   const commandUsed = command;
 
-  // Pass input via both stdin and INPUT env var for piping
-  const result = await execa('bash', ['-c', command], {
-    input,
+  // For standalone copilot CLI, call directly (no bash wrapper needed)
+  if (command.startsWith('copilot ')) {
+    const args = command.split(' ').slice(1); // Remove 'copilot' from command
+
+    const result = await execa('copilot', args, {
+      input,
+      reject: false,
+      timeout: 60000,
+    });
+
+    return {
+      stdout: result.stdout || '',
+      stderr: result.stderr || '',
+      exitCode: result.exitCode ?? 0,
+      commandUsed,
+    };
+  }
+
+  // For gh copilot or legacy commands, use bash wrapper
+  const execaOptions: any = {
     env: {
       ...process.env,
       INPUT: input || '',
     },
     reject: false,
-  });
+    timeout: 60000,
+  };
+
+  if (input) {
+    execaOptions.input = input;
+  }
+
+  const result = await execa('bash', ['-c', command], execaOptions);
 
   return {
-    stdout: result.stdout,
-    stderr: result.stderr,
+    stdout: result.stdout || '',
+    stderr: result.stderr || '',
     exitCode: result.exitCode ?? 0,
     commandUsed,
   };

@@ -71,16 +71,25 @@ export async function startInteractiveSession(context: InteractiveContext): Prom
       return;
     }
 
+    // Pause readline while processing async operation
+    rl.pause();
+
     // Ask Copilot CLI
     console.log(chalk.dim('\n🤔 Thinking...\n'));
 
     try {
       const answer = await askCopilot(question, context, config);
-      console.log(chalk.green('Copilot: ') + chalk.white(answer) + '\n');
+      if (answer && answer.length > 0) {
+        console.log(chalk.green('Copilot: ') + chalk.white(answer) + '\n');
+      } else {
+        console.log(chalk.yellow('Copilot returned an empty response.') + '\n');
+      }
     } catch (error) {
       console.log(chalk.red('Error: ') + (error instanceof Error ? error.message : 'Failed to get response') + '\n');
     }
 
+    // Resume readline and show prompt
+    rl.resume();
     rl.prompt();
   });
 
@@ -110,23 +119,23 @@ User question: ${question}
 
 Provide a clear, concise answer focused on security and code quality. Be specific and actionable.`;
 
-  // Build command based on detected installation
-  let command: string;
+  // Build command based on detected installation and call Copilot
+  let result;
   if (config.command === 'copilot') {
-    // Standalone CLI (2026+ installation)
-    command = 'echo "$INPUT" | copilot explain';
+    // Standalone CLI (2026+ installation) - use stdin for prompts
+    const command = 'copilot --silent --allow-all';
+    result = await runCopilot(command, prompt);
   } else {
-    // gh copilot (either wrapper or legacy extension)
-    command = 'echo "$INPUT" | gh copilot explain';
+    // gh copilot (either wrapper or legacy extension) - uses pipe syntax
+    const command = 'echo "$INPUT" | gh copilot explain';
+    result = await runCopilot(command, prompt);
   }
-
-  const result = await runCopilot(command, prompt);
 
   if (result.exitCode === 0 && result.stdout) {
     return result.stdout.trim();
   }
 
-  throw new Error('Unable to get response from Copilot CLI');
+  throw new Error(`Unable to get response from Copilot CLI (exit code: ${result.exitCode}, stderr: ${result.stderr.substring(0, 100)})`);
 }
 
 function showHelp(): void {
