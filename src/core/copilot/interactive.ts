@@ -1,5 +1,6 @@
 import * as readline from 'readline';
 import chalk from 'chalk';
+import ora from 'ora';
 import { runCopilot } from './runCopilot.js';
 import { checkCopilotAvailability } from './config.js';
 
@@ -74,17 +75,30 @@ export async function startInteractiveSession(context: InteractiveContext): Prom
     // Pause readline while processing async operation
     rl.pause();
 
-    // Ask Copilot CLI
-    console.log(chalk.dim('\n🤔 Thinking...\n'));
+    // Ask Copilot CLI with animated spinner
+    const spinner = ora({
+      text: chalk.cyan('Analyzing with Copilot CLI') + chalk.dim(' (may take 20-30s)'),
+      spinner: 'bouncingBar',
+      color: 'magenta',
+    }).start();
+
+    const startTime = Date.now();
 
     try {
       const answer = await askCopilot(question, context, config);
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+
+      spinner.succeed(chalk.green('Copilot responded') + chalk.dim(` (${elapsed}s)`));
+
       if (answer && answer.length > 0) {
-        console.log(chalk.green('Copilot: ') + chalk.white(answer) + '\n');
+        console.log(chalk.cyan('\n╭─ Copilot ') + chalk.dim('─'.repeat(50)));
+        console.log(chalk.white(answer));
+        console.log(chalk.cyan('╰') + chalk.dim('─'.repeat(61)) + '\n');
       } else {
         console.log(chalk.yellow('Copilot returned an empty response.') + '\n');
       }
     } catch (error) {
+      spinner.fail(chalk.red('Failed to get response'));
       console.log(chalk.red('Error: ') + (error instanceof Error ? error.message : 'Failed to get response') + '\n');
     }
 

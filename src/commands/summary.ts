@@ -2,7 +2,7 @@ import { getDiff } from '../core/git/diff.js';
 import { renderSummaryReport } from '../core/render/report.js';
 import { enhanceWithCopilot, renderCopilotSection } from '../core/copilot/enhancer.js';
 import { getCopilotNotAvailableMessage } from '../core/copilot/config.js';
-import { withSpinner, divider } from '../core/render/animations.js';
+import { withSpinner, divider, showBanner } from '../core/render/animations.js';
 import chalk from 'chalk';
 
 interface SummaryOptions {
@@ -13,9 +13,9 @@ interface SummaryOptions {
 
 export async function summaryCommand(options: SummaryOptions): Promise<void> {
   try {
-    console.log(divider('━', 60));
-    console.log(chalk.bold.cyan('  🛡️  HEIMDALL CODE ANALYSIS'));
-    console.log(divider('━', 60) + '\n');
+    // Show banner for visual impact
+    showBanner();
+    console.log('');
 
     const diff = await withSpinner(
       'Analyzing changes',
@@ -32,7 +32,8 @@ export async function summaryCommand(options: SummaryOptions): Promise<void> {
           diff: diff.diff,
           baseRef: diff.baseRef,
           headRef: diff.headRef,
-        })
+        }),
+        'copilot'
       );
 
       if (enhanced.available) {

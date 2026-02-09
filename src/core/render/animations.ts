@@ -13,18 +13,28 @@ import figlet from 'figlet';
  */
 export function showBanner(): void {
   const banner = figlet.textSync('HEIMDALL', {
-    font: 'ANSI Shadow',
+    font: 'Small',
     horizontalLayout: 'fitted',
   });
 
-  console.log(gradient.pastel.multiline(banner));
-  console.log(chalk.dim('  🛡️  Your code security guardian\n'));
+  // Use a more vibrant gradient
+  const gradientBanner = gradient(['#667eea', '#764ba2', '#f093fb']);
+  console.log(gradientBanner.multiline(banner));
+  console.log(chalk.bold.cyan('         🛡️  Your Code Security Guardian\n'));
 }
 
 /**
  * Create an animated spinner for long operations.
  */
-export function createSpinner(text: string): Ora {
+export function createSpinner(text: string, type: 'default' | 'copilot' = 'default'): Ora {
+  if (type === 'copilot') {
+    return ora({
+      text: chalk.cyan(text) + chalk.dim(' (this may take 20-30s for complex analysis)'),
+      spinner: 'bouncingBar',
+      color: 'magenta',
+    });
+  }
+
   return ora({
     text,
     spinner: 'dots',
@@ -37,14 +47,17 @@ export function createSpinner(text: string): Ora {
  */
 export async function withSpinner<T>(
   text: string,
-  operation: () => Promise<T>
+  operation: () => Promise<T>,
+  type: 'default' | 'copilot' = 'default'
 ): Promise<T> {
-  const spinner = createSpinner(text);
+  const spinner = createSpinner(text, type);
+  const startTime = Date.now();
   spinner.start();
 
   try {
     const result = await operation();
-    spinner.succeed(chalk.green(text));
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    spinner.succeed(chalk.green(`${text}`) + chalk.dim(` (${elapsed}s)`));
     return result;
   } catch (error) {
     spinner.fail(chalk.red(`${text} failed`));
@@ -62,20 +75,26 @@ export function renderRiskScore(score: number): string {
   const filled = Math.round((score / maxScore) * bars);
   const empty = bars - filled;
 
-  // Create gradient from green -> yellow -> red
-  let barColor: (text: string) => string;
+  // Create gradient from green -> yellow -> orange -> red based on score
+  let gradientColors: string[];
   if (score >= 7) {
-    barColor = (text) => chalk.red(text);
+    gradientColors = ['#ff6b6b', '#ee5a6f', '#c44569']; // Red gradient
   } else if (score >= 4) {
-    barColor = (text) => chalk.yellow(text);
+    gradientColors = ['#feca57', '#ff9ff3', '#ff6348']; // Yellow to orange
   } else {
-    barColor = (text) => chalk.green(text);
+    gradientColors = ['#48dbfb', '#0abde3', '#00d2d3']; // Green/cyan gradient
   }
 
-  const filledBar = barColor('█'.repeat(filled));
+  const barGradient = gradient(gradientColors);
+  const filledBar = barGradient('█'.repeat(filled));
   const emptyBar = chalk.dim('░'.repeat(empty));
 
-  return `${filledBar}${emptyBar} ${chalk.bold(score.toFixed(1))}/10`;
+  // Add pulsing effect to score number
+  const scoreText = score >= 7 ? chalk.bold.red(score.toFixed(1)) :
+                    score >= 4 ? chalk.bold.yellow(score.toFixed(1)) :
+                    chalk.bold.cyan(score.toFixed(1));
+
+  return `${filledBar}${emptyBar} ${scoreText}/10`;
 }
 
 /**
@@ -83,20 +102,21 @@ export function renderRiskScore(score: number): string {
  */
 export function renderVerdict(verdict: string, score: number): string {
   let emoji: string;
-  let colorFn: (text: string) => string;
+  let gradientColors: string[];
 
   if (score >= 7) {
     emoji = '🔴';
-    colorFn = (text) => chalk.red.bold(text);
+    gradientColors = ['#ff6b6b', '#ee5a6f', '#c44569'];
   } else if (score >= 4) {
     emoji = '⚠️ ';
-    colorFn = (text) => chalk.yellow.bold(text);
+    gradientColors = ['#feca57', '#ff9ff3', '#ff6348'];
   } else {
     emoji = '✅';
-    colorFn = (text) => chalk.green.bold(text);
+    gradientColors = ['#1dd1a1', '#10ac84', '#00d2d3'];
   }
 
-  return `${emoji} ${colorFn(verdict)}`;
+  const textGradient = gradient(gradientColors);
+  return `${emoji} ${textGradient(verdict)}`;
 }
 
 /**
@@ -189,4 +209,38 @@ export function keyValue(key: string, value: string, color = chalk.white): strin
   const keyWidth = 20;
   const paddedKey = key.padEnd(keyWidth);
   return chalk.dim(paddedKey) + color(value);
+}
+
+/**
+ * Dramatic reveal of the Heimdall verdict.
+ * Shows the verdict with a box and emphasis.
+ */
+export function revealVerdict(verdict: string, score: number, blastRadius: string, confidence: number): string {
+  const verdictText = renderVerdict(verdict, score);
+  const riskScore = renderRiskScore(score);
+
+  // Build the box with proper colors
+  const borderChar = score >= 7 ? '═' : score >= 4 ? '═' : '═';
+  const vertChar = score >= 7 ? '║' : score >= 4 ? '║' : '║';
+  const colorFn = score >= 7 ? chalk.red : score >= 4 ? chalk.yellow : chalk.cyan;
+
+  const width = 72;
+  const top = colorFn(`╔${borderChar.repeat(width - 2)}╗`);
+  const bottom = colorFn(`╚${borderChar.repeat(width - 2)}╝`);
+
+  const makeLine = (content: string) => {
+    // Strip ANSI codes to calculate real length
+    const stripped = content.replace(/\x1b\[[0-9;]*m/g, '');
+    const padding = Math.max(0, width - stripped.length - 4);
+    return colorFn(vertChar) + ` ${content}${' '.repeat(padding)} ` + colorFn(vertChar);
+  };
+
+  const titleLine = makeLine(chalk.bold.white('HEIMDALL VERDICT'));
+  const verdictLine = makeLine(verdictText);
+  const dividerLine = colorFn(`${vertChar}${chalk.dim('─'.repeat(width - 2))}${vertChar}`);
+  const riskLine = makeLine(chalk.white('Risk: ') + riskScore);
+  const blastLine = makeLine(chalk.white('Blast Radius: ') + chalk.bold(blastRadius));
+  const confLine = makeLine(chalk.white('Confidence: ') + chalk.bold(`${Math.round(confidence * 100)}%`));
+
+  return '\n' + top + '\n' + titleLine + '\n' + verdictLine + '\n' + dividerLine + '\n' + riskLine + '\n' + blastLine + '\n' + confLine + '\n' + bottom + '\n';
 }
