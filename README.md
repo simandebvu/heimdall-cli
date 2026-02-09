@@ -22,7 +22,8 @@ Traditional static analysis tools give you a report and leave. Heimdall uses **G
 - 💬 **Answers your questions** about code changes in real-time
 - 🔍 **Analyzes GitHub PRs** directly with full context
 - 🤖 **Adapts to your needs** — from junior devs to security teams
-- 🎯 **Provides actionable fixes**, not just warnings
+- 🎯 **Generates secure code fixes** with AI-powered suggestions
+- ✍️ **Writes PR descriptions** automatically from your changes
 
 ```bash
 $ heimdall review --interactive
@@ -56,6 +57,73 @@ Copilot: The session timeout was increased to 7 days. This increases...
 ```
 
 **Why this matters:** Most tools stop at detection. Heimdall **continues the conversation** until you understand and can fix the issue.
+
+---
+
+## ✨ Complete Workflow: Detection → Fix → Ship
+
+Heimdall is the only tool that takes you from problem detection to shipping the fix:
+
+### 1️⃣ Detect Risks (Deterministic)
+```bash
+$ heimdall summary
+# Shows risk score, heatmap, evidence receipts
+```
+
+### 2️⃣ Get AI Fix Suggestions (NEW! 🔥)
+```bash
+$ heimdall risks --fix
+
+╔═══════════════════════════════════════╗
+║  AI-Suggested Fixes                  ║
+╚═══════════════════════════════════════╝
+
+🔴 Risk: password keyword detected
+──────────────────────────────────────────
+**Quick Fix:** Use environment variables
+**Secure Code:**
+  const password = process.env.DB_PASSWORD;
+  if (!password) throw new Error('Missing DB_PASSWORD');
+**Why:** Prevents credentials from being committed to git
+──────────────────────────────────────────
+```
+
+### 3️⃣ Generate PR Description (NEW! 🔥)
+```bash
+$ heimdall describe --ai --write
+
+✔ Generating AI-powered PR description (3.2s)
+
+╔════════════════════════════════════════════════╗
+║  AI-Generated PR Description                 ║
+╚════════════════════════════════════════════════╝
+
+## Summary
+Fixes security vulnerability where database credentials were
+hardcoded. Moves sensitive values to environment variables.
+
+## Changes
+- Replaces hardcoded password with env var lookup
+- Adds validation for required env vars
+- Updates README with setup instructions
+
+## Testing
+1. Set DB_PASSWORD env var
+2. Run connection test: npm run test:db
+3. Verify error thrown when env var missing
+
+✔ Saved to PR_DESCRIPTION.md
+  Ready to paste into your GitHub PR!
+```
+
+### 4️⃣ Ask Questions (Interactive)
+```bash
+$ heimdall review --interactive
+You: How do I test this securely?
+Copilot: [Provides test strategy...]
+```
+
+**This is the complete loop:** Detect → Understand → Fix → Document → Ship
 
 ---
 
@@ -583,6 +651,8 @@ heimdall summary --base origin/develop --head feature/new-auth
 | **Standard** | `summary`, `analyze`, `risks` | Pre-merge review | Full report | Verdict, heatmap, 4 sections, receipts, test |
 | **Screenshot** | `wow` | Social sharing | <10 lines | Verdict, top 5 heatmap, key signals |
 | **PR Description** | `describe` | GitHub PRs | Markdown | Formatted for copy-paste |
+| **AI PR Description** | `describe --ai` | AI-written PRs | Markdown | Summary, changes, testing, notes |
+| **Fix Suggestions** | `risks --fix` | Get secure code | Code examples | Risk + AI-suggested fixes |
 | **AI-Enhanced** | Add `--ai` to any | Deep analysis | Standard + AI section | All above + Copilot insights |
 
 ### Command Reference
@@ -604,6 +674,8 @@ heimdall summary --base origin/develop --head feature/new-auth
 │ Flags       │                                                  │
 ├─────────────┼──────────────────────────────────────────────────┤
 │ --ai        │ Add Copilot CLI enhancement (Heimdall+)         │
+│ --fix       │ Generate AI-powered fix suggestions (risks)     │
+│ --write     │ Save output to file (describe)                  │
 │ --interactive│ Start interactive Q&A session (review/pr)      │
 │ --audience  │ junior / security / pm (for explain)            │
 │ --base      │ Base git reference (default: origin/main)       │
@@ -948,6 +1020,7 @@ This isn't just "tool with AI features" — it's **agentic code review companion
 │ GitHub PR integration     │      ❌      │      ⚠️        │      ⚠️      │      ✅       │
 │ Repository-aware context  │      ❌      │       ❌       │      ✅      │      ✅       │
 │ Code-level fix suggestions│      ❌      │       ❌       │      ✅      │      ✅       │
+│ AI-generated PR descriptions│   ❌      │       ❌       │      ❌      │      ✅       │
 │ Risk scoring (0-10)       │      ⚠️      │       ❌       │      ❌      │      ✅       │
 │ Visual file heatmap       │      ❌      │       ❌       │      ❌      │      ✅       │
 │ Evidence/receipts         │      ⚠️      │       ❌       │      ❌      │      ✅       │
