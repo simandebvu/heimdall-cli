@@ -41,6 +41,7 @@ program
   .option('-b, --base <ref>', 'Base git reference (default: origin/main)')
   .option('-h, --head <ref>', 'Head git reference (default: HEAD)')
   .option('--ai', 'Enhance with GitHub Copilot CLI (Heimdall+)')
+  .option('--fix', 'Generate AI-powered fix suggestions for risks')
   .action(risksCommand);
 
 program
@@ -56,6 +57,8 @@ program
   .description('Generate GitHub-ready PR description (copy-paste friendly)')
   .option('-b, --base <ref>', 'Base git reference (default: origin/main)')
   .option('-h, --head <ref>', 'Head git reference (default: HEAD)')
+  .option('--ai', 'Generate with Copilot CLI (AI-powered)')
+  .option('--write', 'Save to PR_DESCRIPTION.md file')
   .action(describeCommand);
 
 program
