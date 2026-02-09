@@ -511,6 +511,8 @@ heimdall review --interactive
 - "What tests should I add for this?"
 - "Show me a secure implementation of this function"
 
+**Note:** Responses typically take 20-30 seconds for complex queries with full diff context. This ensures thorough, context-aware analysis from Copilot CLI.
+
 Type `help` for commands, `exit` to quit.
 
 ### GitHub PR Integration

@@ -213,7 +213,7 @@ export function renderSummaryReport(options: RenderOptions): string {
   // Footer note
   if (!focusRisks) {
     sections.push(
-      chalk.dim('\n💡 For deeper analysis, Copilot CLI integration coming soon')
+      chalk.dim('\n💡 For interactive Q&A, try: heimdall review --interactive')
     );
   }
 
