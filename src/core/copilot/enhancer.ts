@@ -66,7 +66,8 @@ Diff:
 ${diff.slice(0, 3000)}`; // Limit diff size
 
   try {
-    const result = await runCopilot('gh copilot suggest', prompt);
+    // Use 'gh copilot explain' for code explanations
+    const result = await runCopilot('echo "$INPUT" | gh copilot explain', prompt);
 
     if (result.exitCode === 0 && result.stdout) {
       return result.stdout;
@@ -94,7 +95,8 @@ Diff:
 ${diff.slice(0, 3000)}`;
 
   try {
-    const result = await runCopilot('gh copilot suggest', prompt);
+    // Use 'gh copilot explain' for security analysis
+    const result = await runCopilot('echo "$INPUT" | gh copilot explain', prompt);
 
     if (result.exitCode === 0 && result.stdout) {
       return result.stdout;

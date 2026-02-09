@@ -25,8 +25,13 @@ export async function runCopilot(
 ): Promise<CopilotResult> {
   const commandUsed = command;
 
+  // Pass input via both stdin and INPUT env var for piping
   const result = await execa('bash', ['-c', command], {
     input,
+    env: {
+      ...process.env,
+      INPUT: input || '',
+    },
     reject: false,
   });
 

@@ -101,7 +101,8 @@ User question: ${question}
 
 Provide a clear, concise answer focused on security and code quality. Be specific and actionable.`;
 
-  const result = await runCopilot('gh copilot suggest', prompt);
+  // Use 'gh copilot explain' for interactive Q&A
+  const result = await runCopilot('echo "$INPUT" | gh copilot explain', prompt);
 
   if (result.exitCode === 0 && result.stdout) {
     return result.stdout.trim();
