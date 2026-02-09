@@ -348,21 +348,34 @@ Copilot: [generates test code]
 
 Heimdall uses **GitHub Copilot CLI** for interactive analysis and AI-enhanced insights.
 
+**Install Copilot CLI (choose one method):**
+
+```bash
+# Recommended: npm (all platforms)
+npm install -g @github/copilot
+
+# OR: Homebrew (macOS/Linux)
+brew install copilot-cli
+
+# OR: WinGet (Windows)
+winget install GitHub.Copilot
+
+# Verify installation
+copilot --version
+# OR
+gh copilot --version
+```
+
+**Optional: GitHub CLI** (for `heimdall pr` command):
 ```bash
 # 1. Install GitHub CLI
 brew install gh  # or: https://cli.github.com/
 
 # 2. Authenticate
 gh auth login
-
-# 3. Install Copilot CLI extension
-gh extension install github/gh-copilot
-
-# 4. Verify it works
-gh copilot --version
 ```
 
-**Note:** Heimdall uses `gh copilot explain` for code explanations and interactive Q&A. The tool works without Copilot (deterministic analysis only), but interactive mode and AI enhancement require it.
+**Note:** Heimdall uses `copilot explain` for code explanations and interactive Q&A. The tool works without Copilot (deterministic analysis only), but interactive mode and AI enhancement require it.
 
 ### Install Heimdall
 
@@ -534,9 +547,8 @@ heimdall summary --ai
 - Shows attribution: "✨ Enhanced with GitHub Copilot CLI"
 
 **Requirements:**
-- Install GitHub CLI: `brew install gh` (or see [cli.github.com](https://cli.github.com))
-- Install Copilot extension: `gh extension install github/gh-copilot`
-- Authenticate: `gh auth login`
+- Install Copilot CLI: `npm install -g @github/copilot` (or `brew install copilot-cli`)
+- See installation instructions above for other methods
 
 **Graceful fallback:** If Copilot isn't available, you'll see a message and get deterministic analysis only.
 

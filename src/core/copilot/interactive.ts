@@ -20,7 +20,11 @@ export async function startInteractiveSession(context: InteractiveContext): Prom
 
   if (!config.available) {
     console.log(chalk.red('\n❌ Interactive mode requires GitHub Copilot CLI'));
-    console.log(chalk.dim('Install with: gh extension install github/gh-copilot'));
+    console.log(chalk.dim('\nInstall with one of:'));
+    console.log(chalk.dim('  - npm install -g @github/copilot (recommended)'));
+    console.log(chalk.dim('  - brew install copilot-cli (macOS/Linux)'));
+    console.log(chalk.dim('  - winget install GitHub.Copilot (Windows)'));
+    console.log(chalk.dim('\nSee: https://github.com/github/copilot-cli\n'));
     return;
   }
 
@@ -71,7 +75,7 @@ export async function startInteractiveSession(context: InteractiveContext): Prom
     console.log(chalk.dim('\n🤔 Thinking...\n'));
 
     try {
-      const answer = await askCopilot(question, context);
+      const answer = await askCopilot(question, context, config);
       console.log(chalk.green('Copilot: ') + chalk.white(answer) + '\n');
     } catch (error) {
       console.log(chalk.red('Error: ') + (error instanceof Error ? error.message : 'Failed to get response') + '\n');
@@ -87,8 +91,13 @@ export async function startInteractiveSession(context: InteractiveContext): Prom
 
 /**
  * Ask Copilot CLI a question with the diff context.
+ * Uses the detected copilot command (standalone or gh wrapper).
  */
-async function askCopilot(question: string, context: InteractiveContext): Promise<string> {
+async function askCopilot(
+  question: string,
+  context: InteractiveContext,
+  config: Awaited<ReturnType<typeof checkCopilotAvailability>>
+): Promise<string> {
   const prompt = `Context: You are helping review a code change.
 
 Changes being reviewed (${context.baseRef}..${context.headRef}):
@@ -101,8 +110,17 @@ User question: ${question}
 
 Provide a clear, concise answer focused on security and code quality. Be specific and actionable.`;
 
-  // Use 'gh copilot explain' for interactive Q&A
-  const result = await runCopilot('echo "$INPUT" | gh copilot explain', prompt);
+  // Build command based on detected installation
+  let command: string;
+  if (config.command === 'copilot') {
+    // Standalone CLI (2026+ installation)
+    command = 'echo "$INPUT" | copilot explain';
+  } else {
+    // gh copilot (either wrapper or legacy extension)
+    command = 'echo "$INPUT" | gh copilot explain';
+  }
+
+  const result = await runCopilot(command, prompt);
 
   if (result.exitCode === 0 && result.stdout) {
     return result.stdout.trim();

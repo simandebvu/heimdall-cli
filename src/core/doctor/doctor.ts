@@ -2,6 +2,7 @@ import { execa } from 'execa';
 import { simpleGit } from 'simple-git';
 import chalk from 'chalk';
 import boxen from 'boxen';
+import { checkCopilotAvailability } from '../copilot/config.js';
 
 interface CheckResult {
   name: string;
@@ -75,10 +76,37 @@ async function checkGitRepo(): Promise<CheckResult> {
 }
 
 /**
+ * Check if GitHub Copilot CLI is available.
+ */
+async function checkCopilotCli(): Promise<CheckResult> {
+  const config = await checkCopilotAvailability();
+
+  if (config.available) {
+    return {
+      name: 'GitHub Copilot CLI',
+      passed: true,
+      message: `Copilot CLI is available (${config.command})`,
+    };
+  } else {
+    return {
+      name: 'GitHub Copilot CLI',
+      passed: false,
+      message: 'Copilot CLI not found (optional - for interactive mode)',
+      fixHint: 'Install: npm install -g @github/copilot  OR  brew install copilot-cli',
+    };
+  }
+}
+
+/**
  * Run environment checks and return a formatted report.
  */
 export async function runDoctor(): Promise<string> {
-  const checks = await Promise.all([checkGit(), checkGhCli(), checkGitRepo()]);
+  const checks = await Promise.all([
+    checkGit(),
+    checkGhCli(),
+    checkGitRepo(),
+    checkCopilotCli(),
+  ]);
 
   const lines = checks.map(check => {
     const icon = check.passed ? chalk.green('✅') : chalk.red('❌');

@@ -32,11 +32,12 @@ export async function enhanceWithCopilot(input: EnhancerInput): Promise<Enhanced
   }
 
   try {
+    // Pass config to avoid multiple availability checks
     // Get Copilot explanation of changes
-    const explanation = await getCopilotExplanation(input.diff);
+    const explanation = await getCopilotExplanation(input.diff, config);
 
     // Get security-focused analysis
-    const securityInsights = await getCopilotSecurityAnalysis(input.diff);
+    const securityInsights = await getCopilotSecurityAnalysis(input.diff, config);
 
     return {
       available: true,
@@ -54,7 +55,10 @@ export async function enhanceWithCopilot(input: EnhancerInput): Promise<Enhanced
 /**
  * Get Copilot's explanation of what changed and why.
  */
-async function getCopilotExplanation(diff: string): Promise<string> {
+async function getCopilotExplanation(
+  diff: string,
+  config: Awaited<ReturnType<typeof checkCopilotAvailability>>
+): Promise<string> {
   const prompt = `Analyze this git diff and explain:
 1. What changed at a high level
 2. Why these changes were likely made
@@ -66,8 +70,14 @@ Diff:
 ${diff.slice(0, 3000)}`; // Limit diff size
 
   try {
-    // Use 'gh copilot explain' for code explanations
-    const result = await runCopilot('echo "$INPUT" | gh copilot explain', prompt);
+    // Build command based on detected installation
+    let command: string;
+    if (config.command === 'copilot') {
+      command = 'echo "$INPUT" | copilot explain';
+    } else {
+      command = 'echo "$INPUT" | gh copilot explain';
+    }
+    const result = await runCopilot(command, prompt);
 
     if (result.exitCode === 0 && result.stdout) {
       return result.stdout;
@@ -82,7 +92,10 @@ ${diff.slice(0, 3000)}`; // Limit diff size
 /**
  * Get Copilot's security-focused analysis.
  */
-async function getCopilotSecurityAnalysis(diff: string): Promise<string> {
+async function getCopilotSecurityAnalysis(
+  diff: string,
+  config: Awaited<ReturnType<typeof checkCopilotAvailability>>
+): Promise<string> {
   const prompt = `Review this git diff from a security perspective:
 1. Identify potential security risks
 2. Flag sensitive data handling
@@ -95,8 +108,14 @@ Diff:
 ${diff.slice(0, 3000)}`;
 
   try {
-    // Use 'gh copilot explain' for security analysis
-    const result = await runCopilot('echo "$INPUT" | gh copilot explain', prompt);
+    // Build command based on detected installation
+    let command: string;
+    if (config.command === 'copilot') {
+      command = 'echo "$INPUT" | copilot explain';
+    } else {
+      command = 'echo "$INPUT" | gh copilot explain';
+    }
+    const result = await runCopilot(command, prompt);
 
     if (result.exitCode === 0 && result.stdout) {
       return result.stdout;
