@@ -346,6 +346,8 @@ Copilot: [generates test code]
 
 ### Prerequisites: Copilot CLI Setup
 
+Heimdall uses **GitHub Copilot CLI** for interactive analysis and AI-enhanced insights.
+
 ```bash
 # 1. Install GitHub CLI
 brew install gh  # or: https://cli.github.com/
@@ -359,6 +361,8 @@ gh extension install github/gh-copilot
 # 4. Verify it works
 gh copilot --version
 ```
+
+**Note:** Heimdall uses `gh copilot explain` for code explanations and interactive Q&A. The tool works without Copilot (deterministic analysis only), but interactive mode and AI enhancement require it.
 
 ### Install Heimdall
 
