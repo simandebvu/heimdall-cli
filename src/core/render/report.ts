@@ -1,5 +1,9 @@
 import chalk from 'chalk';
 import boxen from 'boxen';
+import { calculateRiskScore } from '../analysis/riskScoring.js';
+import { generateHeatmap, renderHeatmap } from '../analysis/heatmap.js';
+import { generateRiskReceipts, renderReceipts } from '../analysis/receipts.js';
+import { suggestCriticalTest } from '../analysis/testSuggestions.js';
 
 interface RenderOptions {
   diff: {
@@ -106,7 +110,42 @@ export function renderSummaryReport(options: RenderOptions): string {
   const { diff, title = 'Summary', focusRisks = false } = options;
   const analysis = analyzeDiff(diff.diff);
 
+  // Calculate risk score
+  const riskScore = calculateRiskScore({
+    diff: diff.diff,
+    changedFiles: analysis.changedFiles,
+  });
+
+  // Generate heatmap
+  const fileRisks = generateHeatmap({
+    diff: diff.diff,
+    changedFiles: analysis.changedFiles,
+  });
+
+  // Generate risk receipts
+  const receipts = generateRiskReceipts({
+    diff: diff.diff,
+    changedFiles: analysis.changedFiles,
+  });
+
+  // Generate test suggestion
+  const testSuggestion = suggestCriticalTest({
+    diff: diff.diff,
+    changedFiles: analysis.changedFiles,
+  });
+
   const sections: string[] = [];
+
+  // Heimdall Verdict Banner
+  const riskBar = '█'.repeat(Math.round(riskScore.score)) + '░'.repeat(10 - Math.round(riskScore.score));
+  const verdictContent =
+    chalk.bold.white(`HEIMDALL VERDICT:  ${riskScore.verdict}\n`) +
+    chalk.white(`Risk: ${riskBar} ${riskScore.score}/10`) +
+    chalk.dim(`  |  `) +
+    chalk.white(`Blast Radius: ${riskScore.blastRadius}`) +
+    chalk.dim(`  |  `) +
+    chalk.white(`Confidence: ${Math.round(riskScore.confidence * 100)}%`);
+  sections.push(verdictContent + '\n');
 
   // Header
   const header = boxen(
@@ -119,6 +158,10 @@ export function renderSummaryReport(options: RenderOptions): string {
     }
   );
   sections.push(header);
+
+  // Heatmap
+  sections.push('\n' + renderHeatmap(fileRisks));
+  sections.push('');
 
   // Files changed
   if (analysis.changedFiles.length > 0) {
@@ -154,6 +197,18 @@ export function renderSummaryReport(options: RenderOptions): string {
   analysis.risks.forEach(item => {
     sections.push(`  • ${item}`);
   });
+
+  // Risk Receipts
+  sections.push('\n' + renderReceipts(receipts));
+  sections.push('');
+
+  // The One Test I'd Demand
+  if (testSuggestion) {
+    sections.push(chalk.bold.magenta('\nTHE ONE TEST I\'D DEMAND'));
+    sections.push(chalk.cyan(`  ${testSuggestion.test}`));
+    sections.push(chalk.dim(`  Why: ${testSuggestion.reason}`));
+    sections.push('');
+  }
 
   // Footer note
   if (!focusRisks) {
