@@ -4,6 +4,7 @@ import { calculateRiskScore } from '../analysis/riskScoring.js';
 import { generateHeatmap, renderHeatmap } from '../analysis/heatmap.js';
 import { generateRiskReceipts, renderReceipts } from '../analysis/receipts.js';
 import { suggestCriticalTest } from '../analysis/testSuggestions.js';
+import { renderRiskScore, renderVerdict, sectionHeader } from './animations.js';
 
 interface RenderOptions {
   diff: {
@@ -136,14 +137,13 @@ export function renderSummaryReport(options: RenderOptions): string {
 
   const sections: string[] = [];
 
-  // Heimdall Verdict Banner
-  const riskBar = '█'.repeat(Math.round(riskScore.score)) + '░'.repeat(10 - Math.round(riskScore.score));
+  // Heimdall Verdict Banner (with gradient colors)
   const verdictContent =
-    chalk.bold.white(`HEIMDALL VERDICT:  ${riskScore.verdict}\n`) +
-    chalk.white(`Risk: ${riskBar} ${riskScore.score}/10`) +
-    chalk.dim(`  |  `) +
+    chalk.bold.white('HEIMDALL VERDICT: ') + renderVerdict(riskScore.verdict, riskScore.score) + '\n' +
+    chalk.white('Risk: ') + renderRiskScore(riskScore.score) +
+    chalk.dim('  |  ') +
     chalk.white(`Blast Radius: ${riskScore.blastRadius}`) +
-    chalk.dim(`  |  `) +
+    chalk.dim('  |  ') +
     chalk.white(`Confidence: ${Math.round(riskScore.confidence * 100)}%`);
   sections.push(verdictContent + '\n');
 
