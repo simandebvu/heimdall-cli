@@ -1,5 +1,9 @@
 # Heimdall 🛡️
 
+[![npm version](https://badge.fury.io/js/heimdall-security-cli.svg)](https://www.npmjs.com/package/heimdall-security-cli)
+[![npm downloads](https://img.shields.io/npm/dm/heimdall-security-cli.svg)](https://www.npmjs.com/package/heimdall-security-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 > **Built for the GitHub Copilot CLI Challenge**
 
 ### *"Static analysis shows you the problem. Heimdall converses until you've solved it."*
@@ -459,9 +463,19 @@ gh auth login
 
 ### Install Heimdall
 
+**Option 1: npm (Recommended)**
+```bash
+# Install globally from npm
+npm install -g heimdall-security-cli
+
+# Verify installation
+heimdall doctor  # Checks git, gh, and Copilot CLI setup
+```
+
+**Option 2: From Source**
 ```bash
 # Clone and install
-git clone <repo-url> heimdall-cli
+git clone https://github.com/simandebvu/heimdall-cli.git
 cd heimdall-cli
 npm install
 
@@ -470,7 +484,7 @@ npm run build
 npm link
 
 # Verify installation
-heimdall doctor  # Checks git, gh, and Copilot CLI setup
+heimdall doctor
 ```
 
 ---
