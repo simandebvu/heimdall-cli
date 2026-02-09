@@ -1,4 +1,4 @@
-import simpleGit from 'simple-git';
+import { simpleGit } from 'simple-git';
 
 interface GetDiffOptions {
   baseRef?: string;
@@ -45,11 +45,29 @@ export async function getDiff(options: GetDiffOptions = {}): Promise<DiffResult>
   }
 
   // Get unified diff
-  const diff = await git.diff([baseRef, headRef]);
+  let diff = await git.diff([baseRef, headRef]);
+  let displayHeadRef = headRef;
+
+  // If no committed diff, check for uncommitted changes
+  if (!diff || diff.trim().length === 0) {
+    // Check for staged changes
+    const stagedDiff = await git.diff(['--cached']);
+
+    // Check for unstaged changes
+    const unstagedDiff = await git.diff();
+
+    // Combine both
+    diff = stagedDiff + '\n' + unstagedDiff;
+
+    // If we found uncommitted changes, update the comparison description
+    if (diff.trim().length > 0) {
+      displayHeadRef = 'Working Directory (uncommitted)';
+    }
+  }
 
   return {
     diff,
     baseRef,
-    headRef,
+    headRef: displayHeadRef,
   };
 }
