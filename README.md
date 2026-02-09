@@ -9,6 +9,7 @@ A conversational code security assistant that showcases GitHub Copilot CLI's age
 - 🔍 **GitHub PR integration** (authenticated, context-aware analysis)
 - 📊 **Deterministic signals** (transparent risk scoring + evidence)
 - 🎯 **Adaptive intelligence** (from junior devs to security experts)
+- ✨ **Polished terminal UI** (gradient colors, animations, dramatic reveals)
 
 ---
 
@@ -26,9 +27,20 @@ Traditional static analysis tools give you a report and leave. Heimdall uses **G
 ```bash
 $ heimdall review --interactive
 
-🛡️  HEIMDALL VERDICT: ⚠️  REVIEW CAREFULLY
-Risk: ███████░░░ 7/10  |  Confidence: High
-Detected: Auth changes + SQL modifications
+  _  _  ___  ___  __  __  ___    _    _     _
+ | || || __||_ _||  \/  ||   \  /_\  | |   | |
+ | __ || _|  | | | |\/| || |) |/ _ \ | |__ | |__
+ |_||_||___||___||_|  |_||___//_/ \_\|____||____|
+         🛡️  Your Code Security Guardian
+
+╔══════════════════════════════════════════╗
+║ HEIMDALL VERDICT                         ║
+║ ⚠️  REVIEW CAREFULLY                      ║
+║──────────────────────────────────────────║
+║ Risk: ███████░░░ 7/10                    ║
+║ Blast Radius: Medium                     ║
+║ Confidence: 85%                          ║
+╚══════════════════════════════════════════╝
 
 🎯 Entering interactive mode...
 
