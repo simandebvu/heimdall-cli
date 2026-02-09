@@ -1,5 +1,5 @@
 import { execa } from 'execa';
-import simpleGit from 'simple-git';
+import { simpleGit } from 'simple-git';
 import chalk from 'chalk';
 import boxen from 'boxen';
 
