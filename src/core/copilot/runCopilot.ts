@@ -33,7 +33,7 @@ export async function runCopilot(
   return {
     stdout: result.stdout,
     stderr: result.stderr,
-    exitCode: result.exitCode,
+    exitCode: result.exitCode ?? 0,
     commandUsed,
   };
 }
