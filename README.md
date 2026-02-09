@@ -2,6 +2,8 @@
 
 [![npm version](https://badge.fury.io/js/heimdall-security-cli.svg)](https://www.npmjs.com/package/heimdall-security-cli)
 [![npm downloads](https://img.shields.io/npm/dm/heimdall-security-cli.svg)](https://www.npmjs.com/package/heimdall-security-cli)
+[![GitHub release](https://img.shields.io/github/v/release/simandebvu/heimdall-cli)](https://github.com/simandebvu/heimdall-cli/releases)
+[![GitHub stars](https://img.shields.io/github/stars/simandebvu/heimdall-cli?style=social)](https://github.com/simandebvu/heimdall-cli/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > **Built for the GitHub Copilot CLI Challenge**
