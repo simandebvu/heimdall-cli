@@ -1,7 +1,7 @@
 {
-  "name": "heimdall",
+  "name": "heimdall-security-cli",
   "version": "0.1.0",
-  "description": "Terminal-native PR translator and risk sentinel",
+  "description": "AI-powered code security tool with GitHub Copilot CLI - detects risks, generates fixes, writes PR descriptions",
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
@@ -11,16 +11,32 @@
     "dev": "tsx src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "vitest"
+    "test": "vitest",
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "cli",
+    "security",
+    "code-review",
+    "github-copilot",
+    "ai",
+    "static-analysis",
+    "pr-review",
+    "copilot-cli",
+    "risk-analysis",
     "git",
-    "pr",
-    "code-review"
+    "typescript"
   ],
-  "author": "",
+  "author": "Shingirayi Mandebvu <shingim1@gmail.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simandebvu/heimdall-cli.git"
+  },
+  "homepage": "https://github.com/simandebvu/heimdall-cli#readme",
+  "bugs": {
+    "url": "https://github.com/simandebvu/heimdall-cli/issues"
+  },
   "dependencies": {
     "boxen": "^8.0.1",
     "chalk": "^5.3.0",

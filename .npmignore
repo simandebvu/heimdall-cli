@@ -1,0 +1,30 @@
+# Source files
+src/
+tests/
+*.test.ts
+*.spec.ts
+
+# Development files
+.vscode/
+.idea/
+*.log
+.DS_Store
+
+# Config files
+tsconfig.json
+vitest.config.ts
+
+# Git
+.git/
+.gitignore
+
+# Documentation (keep README.md, LICENSE)
+*.md
+!README.md
+!LICENSE
+
+# Misc
+node_modules/
+.env
+.env.*
+coverage/
